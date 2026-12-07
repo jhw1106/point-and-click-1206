@@ -761,30 +761,77 @@ export function paintTitle(ctx, t) {
   ctx.fillText('Click things to look, talk and use. Pick up objects, then click them in your inventory to use them on the world.', 92, 660);
 }
 
+// Two label rectangles overlap when they share any area.
+function rectsOverlap(a, b) {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
 // Hotspot sparkles for the current scene.
 // v2: big glints with halo rings, so each usable spot reads clearly.
+// v6: labels are laid out in a pass — no label ever covers another
+// hotspot's glint, another label, or the dialogue bar, and on the win
+// screen no label sits on the win text (this is what hid "Great lens"
+// behind the overlay in v1–v5).
 export function paintHotspots(ctx, S, t) {
-  for (const h of S.hotspots) {
-    if (!h.enabled(S)) continue;
+  const visible = S.hotspots.filter((h) => h.enabled(S));
+  for (const h of visible) {
+    glint(ctx, h.x + h.w / 2, h.y + h.h / 2, t, true);
+  }
+  const labelled = visible.filter((h) => S.showHotspotLabels || S.hover === h.id);
+  if (labelled.length === 0) return;
+  ctx.save();
+  ctx.font = 'bold 16px Georgia, serif';
+  // On the win screen the win text owns the middle of the overlay:
+  // the centred lines run about x 425–855, so only labels inside
+  // that band are skipped (the "Lamp-room window" label at x 910+
+  // stays, as it should).
+  const winText = S.screen === 'win' ? { x: 400, y: 40, w: 480, h: 215 } : null;
+  const placed = [];
+  for (const h of labelled) {
     const cx = h.x + h.w / 2;
     const cy = h.y + h.h / 2;
-    glint(ctx, cx, cy, t, true);
-    if (S.showHotspotLabels || S.hover === h.id) {
-      ctx.save();
-      ctx.font = 'bold 16px Georgia, serif';
-      const tw = ctx.measureText(h.label).width;
-      const lx = Math.max(8, Math.min(W - tw - 20, cx - tw / 2 - 8));
-      const ly = Math.max(8, cy - h.h / 2 - 34);
-      ctx.fillStyle = 'rgba(20,14,6,0.9)';
-      roundRect(ctx, lx, ly, tw + 16, 27, 6);
-      ctx.fill();
-      ctx.strokeStyle = '#c9a25e';
-      ctx.lineWidth = 1.5;
-      roundRect(ctx, lx, ly, tw + 16, 27, 6);
-      ctx.stroke();
-      ctx.fillStyle = '#ffd98a';
-      ctx.fillText(h.label, lx + 8, ly + 19);
-      ctx.restore();
+    const tw = ctx.measureText(h.label).width;
+    let rect = {
+      x: Math.max(8, Math.min(W - tw - 20, cx - tw / 2 - 8)),
+      y: Math.max(8, cy - h.h / 2 - 34),
+      w: tw + 16,
+      h: 27,
+    };
+    // Keep the label off another hotspot's glint: nudge up first
+    // (above the glint), else down (below it).
+    for (let tries = 0; tries < 3; tries++) {
+      const hit = visible.find((o) => o !== h
+        && rect.x <= o.x + o.w / 2 && o.x + o.w / 2 <= rect.x + rect.w
+        && rect.y <= o.y + o.h / 2 && o.y + o.h / 2 <= rect.y + rect.h);
+      if (!hit) break;
+      const gy = hit.y + hit.h / 2;
+      const up = gy - rect.h - 10;
+      const upRect = { ...rect, y: up };
+      const upClear = up >= 8 && !placed.some((r) => rectsOverlap(upRect, r));
+      rect.y = upClear ? up : gy + 10;
     }
+    // Keep labels off each other: slide down below the clash, or up
+    // above it when the dialogue bar leaves no room below.
+    for (let tries = 0; tries < 3; tries++) {
+      const clash = placed.find((r) => rectsOverlap(rect, r));
+      if (!clash) break;
+      const down = clash.y + clash.h + 4;
+      rect.y = down + rect.h <= 500 ? down : clash.y - rect.h - 4;
+    }
+    // Never let a label dip into the dialogue bar (top edge y 508).
+    rect.y = Math.max(8, Math.min(473, rect.y));
+    // Win screen: skip any label that would sit on the win text.
+    if (winText && rectsOverlap(rect, winText)) continue;
+    placed.push(rect);
+    ctx.fillStyle = 'rgba(20,14,6,0.9)';
+    roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 6);
+    ctx.fill();
+    ctx.strokeStyle = '#c9a25e';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 6);
+    ctx.stroke();
+    ctx.fillStyle = '#ffd98a';
+    ctx.fillText(h.label, rect.x + 8, rect.y + 19);
   }
+  ctx.restore();
 }

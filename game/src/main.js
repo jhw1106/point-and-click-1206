@@ -147,8 +147,23 @@ function drawWinOverlay(t) {
   ctx.save();
   ctx.fillStyle = 'rgba(8,10,18,0.55)';
   ctx.fillRect(0, 0, W, 320);
-  ctx.fillStyle = '#f2e8c8';
+  // Painted title treatment: the game's name in letterspaced gold
+  // capitals, flanked by thin rules, above the headline.
   ctx.textAlign = 'center';
+  ctx.font = 'bold 17px Georgia, serif';
+  const title = 'E M B E R W I C K   L I G H T';
+  const tw = ctx.measureText(title).width;
+  ctx.fillStyle = '#c9a25e';
+  ctx.fillText(title, W / 2, 46);
+  ctx.strokeStyle = 'rgba(201,162,94,0.8)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - tw / 2 - 96, 40);
+  ctx.lineTo(W / 2 - tw / 2 - 18, 40);
+  ctx.moveTo(W / 2 + tw / 2 + 18, 40);
+  ctx.lineTo(W / 2 + tw / 2 + 96, 40);
+  ctx.stroke();
+  ctx.fillStyle = '#f2e8c8';
   ctx.font = 'bold 44px Georgia, serif';
   ctx.fillText('The light holds.', W / 2, 84);
   ctx.font = 'italic 22px Georgia, serif';
@@ -245,5 +260,5 @@ window.EMBERWICK = {
   get state() {
     return S;
   },
-  version: '1.4.0',
+  version: '1.5.0',
 };

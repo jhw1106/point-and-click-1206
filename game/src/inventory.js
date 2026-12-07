@@ -98,18 +98,29 @@ export function drawInventory(ctx, S) {
   ctx.lineTo(W, STRIP.y);
   ctx.stroke();
   ctx.restore();
-  // slots
+  // slots: empty slots are a dashed whisper, filled ones a solid
+  // warm frame, the selected one bright gold
   ctx.save();
   for (let i = 0; i < Math.max(4, S.inv.length); i++) {
     const r = slotRect(i);
     ctx.fillStyle = 'rgba(255,255,255,0.06)';
     roundRect(ctx, r.x, r.y, r.w, r.h, 8);
     ctx.fill();
-    ctx.strokeStyle = S.selected === S.inv[i] ? '#ffd98a' : 'rgba(201,162,94,0.5)';
-    ctx.lineWidth = S.selected === S.inv[i] ? 3 : 1.5;
-    roundRect(ctx, r.x, r.y, r.w, r.h, 8);
-    ctx.stroke();
-    if (S.inv[i]) drawIcon(ctx, S.inv[i], r.x + r.w / 2, r.y + r.h / 2, 44);
+    if (!S.inv[i]) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(201,162,94,0.3)';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, r.x, r.y, r.w, r.h, 8);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.strokeStyle = S.selected === S.inv[i] ? '#ffd98a' : 'rgba(201,162,94,0.5)';
+      ctx.lineWidth = S.selected === S.inv[i] ? 3 : 1.5;
+      roundRect(ctx, r.x, r.y, r.w, r.h, 8);
+      ctx.stroke();
+      drawIcon(ctx, S.inv[i], r.x + r.w / 2, r.y + r.h / 2, 44);
+    }
   }
   // item name / hint
   ctx.font = 'italic 16px Georgia, serif';
@@ -121,11 +132,19 @@ export function drawInventory(ctx, S) {
   } else if (S.inv.length === 0) {
     ctx.fillText('Nothing carried yet. Click things in the room to pick them up.', hintX, STRIP.y + 42);
   } else {
-    ctx.fillText('Click an object to pick it up, then click it again in the world.', hintX, STRIP.y + 42);
+    ctx.fillText('Click an item to select it, then click the world to use it.', hintX, STRIP.y + 42);
   }
   // storm-shell counter (right side of the strip): an optional side-quest,
-  // three shells hidden around the lighthouse, one in each place
+  // three shells hidden around the lighthouse, one in each place.
+  // It sits in its own pill, so the count reads at a glance.
   const shells = shellCount(S);
+  ctx.fillStyle = shells === 3 ? 'rgba(255,217,138,0.22)' : 'rgba(255,217,138,0.08)';
+  roundRect(ctx, 944, STRIP.y + 10, 144, 52, 10);
+  ctx.fill();
+  ctx.strokeStyle = shells === 3 ? '#ffd98a' : '#c9a25e';
+  ctx.lineWidth = 1.5;
+  roundRect(ctx, 944, STRIP.y + 10, 144, 52, 10);
+  ctx.stroke();
   drawShell(ctx, 968, STRIP.y + 36, 18, S.time);
   ctx.font = 'bold 16px Georgia, serif';
   ctx.fillStyle = shells === 3 ? '#ffd98a' : '#e8ddba';
