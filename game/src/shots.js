@@ -24,7 +24,7 @@ export function applyShot(S, name) {
     S.inv = ['key', 'oil', 'cloth'];
     S.mara.x = 660;
     S.mara.tx = 660;
-    say(S, 'Tobin', 'Oil and cloth, good. Matches off the mantel, then up the stairs — and mind your step, those stairs have tripped better keepers than you.');
+    say(S, 'Tobin', 'Oil and cloth, good. Matches off the mantel, then up the stairs — but mind the storm shutter on the cliff door, it sticks something awful. A drop of oil on its hinges will free it.');
   } else if (name === 'chest') {
     S.scene = 'cottage';
     F.catAwake = true;
