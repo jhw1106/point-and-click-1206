@@ -1,0 +1,310 @@
+// paint.js — small canvas helpers for Emberwick Light's painted look.
+// Everything is drawn with plain Canvas 2D gradients and shapes: no images,
+// no network, so the game plays offline from its own files.
+
+export function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+export function vgrad(ctx, x, y, w, h, stops) {
+  const g = ctx.createLinearGradient(x, y, x, y + h);
+  for (const [p, c] of stops) g.addColorStop(p, c);
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, w, h);
+}
+
+export function rgrad(ctx, x, y, r, stops) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  for (const [p, c] of stops) g.addColorStop(p, c);
+  return g;
+}
+
+// Soft ellipse shadow under a character or object.
+export function shadow(ctx, x, y, w) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(20,12,6,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(x, y, w, w * 0.18, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// A little golden sparkle that marks a usable hotspot.
+export function glint(ctx, x, y, t, big) {
+  const s = big ? 7 : 5;
+  const a = 0.45 + 0.35 * Math.sin(t * 2.4 + x);
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.fillStyle = '#ffd98a';
+  ctx.shadowColor = '#ffbe4d';
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.moveTo(x, y - s);
+  ctx.quadraticCurveTo(x, y, x + s, y);
+  ctx.quadraticCurveTo(x, y, x, y + s);
+  ctx.quadraticCurveTo(x, y, x - s, y);
+  ctx.quadraticCurveTo(x, y, x, y - s);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Flickering fire flame, drawn as layered teardrops.
+export function flame(ctx, x, y, h, t, seed) {
+  const f = 1 + 0.12 * Math.sin(t * 9 + seed) + 0.07 * Math.sin(t * 17 + seed * 2);
+  const layers = [
+    ['rgba(255,122,26,0.85)', h * f],
+    ['rgba(255,190,60,0.9)', h * 0.72 * f],
+    ['rgba(255,236,160,0.95)', h * 0.42 * f],
+  ];
+  for (const [color, hh] of layers) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y - hh);
+    ctx.bezierCurveTo(x + h * 0.28, y - hh * 0.55, x + h * 0.22, y - h * 0.08, x, y);
+    ctx.bezierCurveTo(x - h * 0.22, y - h * 0.08, x - h * 0.28, y - hh * 0.55, x, y - hh);
+    ctx.fill();
+  }
+}
+
+// Warm glow around a light source.
+export function glow(ctx, x, y, r, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = rgrad(ctx, x, y, r, [[0, color], [1, 'rgba(0,0,0,0)']]);
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// ---- Characters (painted, silhouette-readable) ----
+
+// Mara, the lighthouse keeper: red shawl, dark hair in a bun, long skirt.
+export function drawMara(ctx, x, y, s, phase, facing) {
+  // y = floor (feet). s = height in px (~150).
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(facing, 1);
+  const bob = Math.sin(phase) * s * 0.012;
+  // skirt
+  ctx.fillStyle = '#5d2f33';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.16, -s * 0.42);
+  ctx.quadraticCurveTo(-s * 0.24, -s * 0.05, -s * 0.2, 0);
+  ctx.lineTo(s * 0.2, 0);
+  ctx.quadraticCurveTo(s * 0.24, -s * 0.05, s * 0.16, -s * 0.42);
+  ctx.closePath();
+  ctx.fill();
+  // shawl / torso
+  ctx.fillStyle = '#a63a2e';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.15, -s * 0.78);
+  ctx.quadraticCurveTo(0, -s * 0.86, s * 0.15, -s * 0.78);
+  ctx.lineTo(s * 0.13, -s * 0.42);
+  ctx.lineTo(-s * 0.13, -s * 0.42);
+  ctx.closePath();
+  ctx.fill();
+  // shawl drape
+  ctx.strokeStyle = '#7e2a22';
+  ctx.lineWidth = s * 0.02;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.1, -s * 0.74);
+  ctx.quadraticCurveTo(0, -s * 0.6, s * 0.1, -s * 0.74);
+  ctx.stroke();
+  // arm reaching slightly forward
+  ctx.strokeStyle = '#a63a2e';
+  ctx.lineWidth = s * 0.045;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(s * 0.08, -s * 0.72);
+  ctx.quadraticCurveTo(s * 0.2, -s * 0.6, s * 0.17, -s * 0.48 + bob);
+  ctx.stroke();
+  // head
+  ctx.fillStyle = '#eec39a';
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.88 + bob, s * 0.09, 0, Math.PI * 2);
+  ctx.fill();
+  // hair: dark bun
+  ctx.fillStyle = '#2c1c14';
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.92 + bob, s * 0.095, Math.PI, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.99 + bob, s * 0.045, 0, Math.PI * 2);
+  ctx.fill();
+  // hair down the back
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.09, -s * 0.92 + bob);
+  ctx.quadraticCurveTo(-s * 0.13, -s * 0.78, -s * 0.1, -s * 0.7);
+  ctx.lineTo(-s * 0.05, -s * 0.72);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// Old Tobin, seated by the fire: white beard, navy peacoat, flat cap.
+export function drawTobin(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  // armchair
+  ctx.fillStyle = '#4a3226';
+  roundRect(ctx, -s * 0.34, -s * 0.62, s * 0.68, s * 0.62, s * 0.08);
+  ctx.fill();
+  ctx.fillStyle = '#5d4030';
+  roundRect(ctx, -s * 0.3, -s * 0.58, s * 0.6, s * 0.2, s * 0.06);
+  ctx.fill();
+  // body
+  ctx.fillStyle = '#24344d';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.2, -s * 0.55);
+  ctx.quadraticCurveTo(0, -s * 0.62, s * 0.2, -s * 0.55);
+  ctx.lineTo(s * 0.16, -s * 0.2);
+  ctx.lineTo(-s * 0.16, -s * 0.2);
+  ctx.closePath();
+  ctx.fill();
+  // beard
+  ctx.fillStyle = '#e8e2d4';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.1, -s * 0.62);
+  ctx.quadraticCurveTo(0, -s * 0.34, s * 0.1, -s * 0.62);
+  ctx.quadraticCurveTo(0, -s * 0.5, -s * 0.1, -s * 0.62);
+  ctx.fill();
+  // head
+  ctx.fillStyle = '#e5b98d';
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.68, s * 0.1, 0, Math.PI * 2);
+  ctx.fill();
+  // cap
+  ctx.fillStyle = '#2c2c34';
+  ctx.beginPath();
+  ctx.ellipse(0, -s * 0.75, s * 0.12, s * 0.05, 0, Math.PI, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(-s * 0.12, -s * 0.78, s * 0.24, s * 0.03);
+  // pipe with a wisp of smoke
+  ctx.strokeStyle = '#6b4a2f';
+  ctx.lineWidth = s * 0.025;
+  ctx.beginPath();
+  ctx.moveTo(s * 0.07, -s * 0.6);
+  ctx.lineTo(s * 0.16, -s * 0.58);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Brine, the ginger cat, curled on the rug (awake: sitting up).
+export function drawCat(ctx, x, y, s, awake) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#c97b2e';
+  if (awake) {
+    // sitting cat
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.2, s * 0.28, s * 0.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.48, s * 0.17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.12, -s * 0.6);
+    ctx.lineTo(-s * 0.08, -s * 0.76);
+    ctx.lineTo(-s * 0.02, -s * 0.62);
+    ctx.moveTo(s * 0.12, -s * 0.6);
+    ctx.lineTo(s * 0.08, -s * 0.76);
+    ctx.lineTo(s * 0.02, -s * 0.62);
+    ctx.fill();
+    // tail curled around
+    ctx.strokeStyle = '#c97b2e';
+    ctx.lineWidth = s * 0.09;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(s * 0.2, -s * 0.1, s * 0.22, -Math.PI * 0.4, Math.PI * 0.6);
+    ctx.stroke();
+    // eyes
+    ctx.fillStyle = '#2c1c14';
+    ctx.beginPath();
+    ctx.arc(-s * 0.06, -s * 0.5, s * 0.02, 0, Math.PI * 2);
+    ctx.arc(s * 0.06, -s * 0.5, s * 0.02, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // curled asleep
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.12, s * 0.42, s * 0.16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-s * 0.3, -s * 0.16, s * 0.14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.4, -s * 0.26);
+    ctx.lineTo(-s * 0.36, -s * 0.38);
+    ctx.lineTo(-s * 0.28, -s * 0.28);
+    ctx.fill();
+    // tail tip
+    ctx.strokeStyle = '#a8641f';
+    ctx.lineWidth = s * 0.06;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(s * 0.32, -s * 0.1, s * 0.14, 0, Math.PI * 1.2);
+    ctx.stroke();
+  }
+  // stripes
+  ctx.strokeStyle = 'rgba(120,60,10,0.55)';
+  ctx.lineWidth = s * 0.03;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.1 + i * s * 0.1, -s * 0.3);
+    ctx.lineTo(-s * 0.08 + i * s * 0.1, -s * 0.16);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Fresnel lens: concentric rings around a glowing core.
+export function drawLens(ctx, x, y, r, clean, lit, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (lit) glow(ctx, 0, 0, r * 2.2, 'rgba(255,214,120,0.55)', 0.5 + 0.15 * Math.sin(t * 3));
+  // brass frame
+  ctx.fillStyle = '#8a6a2f';
+  ctx.beginPath();
+  ctx.arc(0, 0, r + 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#6d5222';
+  ctx.beginPath();
+  ctx.arc(0, 0, r + 4, 0, Math.PI * 2);
+  ctx.fill();
+  // glass
+  const g = rgrad(ctx, 0, 0, r, lit
+    ? [[0, '#fff6cf'], [0.6, '#ffd76a'], [1, '#c98f1e']]
+    : [[0, '#bcd6de'], [0.6, '#7fa3b0'], [1, '#4d6d78']]);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  // rings
+  ctx.strokeStyle = clean ? 'rgba(255,255,255,0.75)' : 'rgba(90,90,80,0.5)';
+  ctx.lineWidth = 2;
+  for (let i = 1; i <= 4; i++) {
+    ctx.beginPath();
+    ctx.arc(0, 0, (r * i) / 5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // grime when unclean
+  if (!clean) {
+    ctx.fillStyle = 'rgba(70,66,50,0.28)';
+    ctx.beginPath();
+    ctx.arc(-r * 0.3, -r * 0.25, r * 0.45, 0, Math.PI * 2);
+    ctx.arc(r * 0.35, r * 0.3, r * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.35, -r * 0.4, r * 0.16, r * 0.08, -0.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
