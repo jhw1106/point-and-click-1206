@@ -2,7 +2,7 @@
 // Each scene is drawn fresh every frame from the game state, so the
 // screenshots are real renders of the game's own code.
 
-import { drawCat, drawLens, drawMara, drawTobin, flame, glint, glow, roundRect, rgrad, shadow, vgrad } from './paint.js';
+import { drawCat, drawLens, drawMara, drawShell, drawTobin, flame, glint, glow, roundRect, rgrad, shadow, vgrad } from './paint.js';
 
 const W = 1280;
 const H = 720;
@@ -306,6 +306,9 @@ export function paintCottage(ctx, S, t) {
     ctx.stroke();
   }
 
+  // a storm shell, washed up on the rug — one of three in the lighthouse
+  if (!F.shellCottage) drawShell(ctx, 762, 492, 26, t);
+
   // Tobin by the fire
   shadow(ctx, 400, 500, 66);
   drawTobin(ctx, 400, 500, 150, t);
@@ -419,6 +422,9 @@ export function paintCliff(ctx, S, t) {
   ctx.beginPath();
   ctx.ellipse(640, 470, 560, 26, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  // a storm shell tucked between the rocks on the path
+  if (!F.shellCliff) drawShell(ctx, 652, 472, 26, t);
 
   // boathouse, left: timber hut with a slanted roof, open front
   ctx.fillStyle = '#3a2a16';
@@ -595,6 +601,8 @@ export function paintLampRoom(ctx, S, t) {
     ctx.stroke();
   }
   woodFloor(ctx, t, false);
+  // a storm shell on the lamp-room floor, blown up here by the wind
+  if (!F.shellLamp) drawShell(ctx, 332, 482, 26, t);
   // side windows with the sea
   for (const [wx, ww] of [[180, 240], [860, 240]]) {
     ctx.fillStyle = '#141c26';

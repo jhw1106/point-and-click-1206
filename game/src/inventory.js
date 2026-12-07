@@ -3,8 +3,8 @@
 // to use it. The strip is always visible, so the player can see at a
 // glance what Mara carries.
 
-import { roundRect } from './paint.js';
-import { ITEMS } from './world.js';
+import { drawShell, roundRect } from './paint.js';
+import { ITEMS, shellCount } from './world.js';
 
 const W = 1280;
 const STRIP = { x: 0, y: 648, w: 1280, h: 72 };
@@ -123,6 +123,13 @@ export function drawInventory(ctx, S) {
   } else {
     ctx.fillText('Click an object to pick it up, then click it again in the world.', hintX, STRIP.y + 42);
   }
+  // storm-shell counter (right side of the strip): an optional side-quest,
+  // three shells hidden around the lighthouse, one in each place
+  const shells = shellCount(S);
+  drawShell(ctx, 968, STRIP.y + 36, 18, S.time);
+  ctx.font = 'bold 16px Georgia, serif';
+  ctx.fillStyle = shells === 3 ? '#ffd98a' : '#e8ddba';
+  ctx.fillText(`Shells ${shells}/3`, 992, STRIP.y + 42);
   // sound toggle (top-right of the strip)
   ctx.font = '15px Georgia, serif';
   ctx.fillStyle = '#c9b98a';

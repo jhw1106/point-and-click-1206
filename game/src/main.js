@@ -7,7 +7,7 @@ import { drawInventory, inventoryHit } from './inventory.js';
 import { paintCottage, paintCliff, paintHotspots, paintLampRoom, paintTitle } from './scenes.js';
 import { applyShot } from './shots.js';
 import { clickSound, crackle, errorSound, isMuted, pickupSound, setMuted, stepChime, thunder, unlockAudio, winSound } from './audio.js';
-import { advanceDlg, freshState, hotspotsFor, say, takeItem, useItemOn, WIN_LINES } from './world.js';
+import { advanceDlg, allShells, freshState, hotspotsFor, say, takeItem, useItemOn, WIN_LINES } from './world.js';
 import { roundRect } from './paint.js';
 
 const W = 1280;
@@ -154,6 +154,11 @@ function drawWinOverlay(t) {
   ctx.font = 'italic 22px Georgia, serif';
   ctx.fillStyle = '#d9c9a3';
   WIN_LINES.forEach((ln, i) => ctx.fillText(ln, W / 2, 132 + i * 32));
+  if (allShells(S)) {
+    ctx.font = 'italic 20px Georgia, serif';
+    ctx.fillStyle = '#ffd98a';
+    ctx.fillText('All three storm shells found — the lighthouse keeps its luck.', W / 2, 228);
+  }
   const b = winButtonRect();
   ctx.fillStyle = '#a63a2e';
   roundRect(ctx, b.x, b.y, b.w, b.h, 10);
@@ -219,7 +224,7 @@ function boot() {
 // main.js watches the flags each frame instead of wiring every action.
 let lastInvCount = 0;
 let lastLit = false;
-let lastSteps = { chestOpen: false, shutterOiled: false, lensClean: false, oilFilled: false };
+let lastSteps = { chestOpen: false, shutterOiled: false, lensClean: false, oilFilled: false, shellCottage: false, shellCliff: false, shellLamp: false };
 setInterval(() => {
   if (shotMode) return;
   if (S.inv.length > lastInvCount) pickupSound();
@@ -240,5 +245,5 @@ window.EMBERWICK = {
   get state() {
     return S;
   },
-  version: '1.3.0',
+  version: '1.4.0',
 };

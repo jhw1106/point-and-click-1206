@@ -94,6 +94,44 @@ export function glow(ctx, x, y, r, color, alpha) {
   ctx.restore();
 }
 
+// A small storm shell: a pink-cream scallop fan with ribs, glinting faintly.
+// Drawn where a shell waits to be found; the hotspot's glint marks it too.
+export function drawShell(ctx, cx, cy, s, t) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + s * 0.42, s * 0.52, s * 0.12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.35 + Math.sin(t * 0.8) * 0.03);
+  ctx.fillStyle = '#e8b4a0';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, s * 0.55, Math.PI, Math.PI * 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#f2d3c2';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, s * 0.38, Math.PI, Math.PI * 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#b97a63';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 5; i++) {
+    const a = Math.PI + (i / 4) * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * s * 0.12, Math.sin(a) * s * 0.12);
+    ctx.lineTo(Math.cos(a) * s * 0.55, Math.sin(a) * s * 0.55);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#8a4a3a';
+  ctx.beginPath();
+  ctx.arc(0, 0, s * 0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 // A blink: eyes close for a short beat every few seconds.
 // t is the scene clock, seed staggers each character's rhythm.
 export function blink(t, seed) {

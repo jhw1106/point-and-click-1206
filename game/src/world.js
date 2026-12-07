@@ -25,6 +25,10 @@ export function freshState() {
       lensClean: false,
       oilFilled: false,
       lampLit: false,
+      shellCottage: false,
+      shellCliff: false,
+      shellLamp: false,
+      shellTale: false,
     },
     inv: [], // item ids in order taken
     selected: null, // selected inventory item id
@@ -58,10 +62,41 @@ export function takeItem(S, id) {
   S.flags[`${id}Taken`] = true;
 }
 
+// ---- storm shells: an optional collectible side-quest, one per scene ----
+// The shells are never inventory items and never block the lamp chain;
+// they only count in the strip and earn a word with Old Tobin.
+
+export function shellCount(S) {
+  const F = S.flags;
+  return (F.shellCottage ? 1 : 0) + (F.shellCliff ? 1 : 0) + (F.shellLamp ? 1 : 0);
+}
+
+export function allShells(S) {
+  return shellCount(S) === 3;
+}
+
+// One line per shell found, shared by the three shell hotspots.
+export function shellFoundLine(S, where) {
+  const n = shellCount(S);
+  if (n === 3) {
+    return 'The third storm shell — the set is complete. Tobin will want to hear about this; the old keepers say three shells keep a lighthouse lucky.';
+  }
+  const lines = {
+    cottage: 'A storm shell, pink as a sunrise, lying on the rug of all places. The old keepers say three of them keep a lighthouse lucky.',
+    cliff: 'A storm shell tucked between the rocks, still humming with the sea. The old keepers say three of them keep a lighthouse lucky.',
+    lamp: 'A storm shell on the lamp-room floor — how did it get up here? The wind, most likely, showing off.',
+  };
+  return `${lines[where]} That makes ${n} of three.`;
+}
+
 // ---- Tobin's memory: his lines change with what the player has done ----
 
 export function tobinLines(S) {
   const F = S.flags;
+  if (allShells(S) && !F.shellTale) {
+    F.shellTale = true;
+    return ['Tobin', 'Three storm shells, Mara — one from each corner of this old lighthouse. The sea gives them only to keepers it trusts. Keep them close, and the light will never want for luck.', [['Mara', 'Then the lighthouse keeps its luck — and so do we, uncle.']]];
+  }
   if (F.lampLit) {
     return ['Tobin', 'She burns bright, Mara! That ship can see us all the way to the next county. Your old uncle is proud — and so is the cat, though he would never admit it.'];
   }
@@ -114,8 +149,8 @@ function cottageHotspots() {
       id: 'tobin', label: 'Old Tobin', x: 320, y: 280, w: 160, h: 220,
       enabled: () => true,
       action(S) {
-        const [sp, tx] = tobinLines(S);
-        say(S, sp, tx);
+        const [sp, tx, q] = tobinLines(S);
+        say(S, sp, tx, q);
       },
     },
     {
@@ -159,6 +194,14 @@ function cottageHotspots() {
           return;
         }
         say(S, 'Mara', 'The chest is empty now, save for the smell of salt and old rope.');
+      },
+    },
+    {
+      id: 'shellCottage', label: 'Storm shell', x: 730, y: 470, w: 64, h: 44,
+      enabled: (S) => !S.flags.shellCottage,
+      action(S) {
+        S.flags.shellCottage = true;
+        say(S, 'Mara', shellFoundLine(S, 'cottage'));
       },
     },
     {
@@ -229,6 +272,14 @@ function lampHotspots() {
       },
     },
     {
+      id: 'shellLamp', label: 'Storm shell', x: 300, y: 460, w: 64, h: 44,
+      enabled: (S) => !S.flags.shellLamp,
+      action(S) {
+        S.flags.shellLamp = true;
+        say(S, 'Mara', shellFoundLine(S, 'lamp'));
+      },
+    },
+    {
       id: 'stairsdown', label: 'Steps down to the cliff', x: 56, y: 200, w: 108, h: 300,
       enabled: () => true,
       action(S) {
@@ -280,6 +331,14 @@ function cliffHotspots() {
         S.mara.x = 200;
         S.mara.tx = 200;
         say(S, 'Mara', 'The shutter swings open on its oiled hinges. Up the last steps, where the great lens waits in the dark, probably judging me.');
+      },
+    },
+    {
+      id: 'shellCliff', label: 'Storm shell', x: 620, y: 450, w: 64, h: 44,
+      enabled: (S) => !S.flags.shellCliff,
+      action(S) {
+        S.flags.shellCliff = true;
+        say(S, 'Mara', shellFoundLine(S, 'cliff'));
       },
     },
     {

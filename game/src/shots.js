@@ -44,6 +44,7 @@ export function applyShot(S, name) {
     F.oilTaken = true;
     F.clothTaken = true;
     F.matchesTaken = true;
+    F.shellCottage = true; // the cottage shell was picked up on the way out: counter reads 1/3, cliff shell still waiting
     S.inv = ['key', 'oil', 'cloth'];
     S.mara.x = 480;
     S.mara.tx = 480;
@@ -73,6 +74,9 @@ export function applyShot(S, name) {
     F.lensClean = true;
     F.oilFilled = true;
     F.lampLit = true;
+    F.shellCottage = true;
+    F.shellCliff = true;
+    F.shellLamp = true; // all three shells found: the win screen carries the extra luck line
     S.screen = 'win';
     S.inv = ['oil', 'matches'];
     S.mara.x = 470;
