@@ -6,7 +6,7 @@ import { drawDialogue, dialogueHit } from './dialogue.js';
 import { drawInventory, inventoryHit } from './inventory.js';
 import { paintCottage, paintCliff, paintHotspots, paintLampRoom, paintTitle } from './scenes.js';
 import { applyShot } from './shots.js';
-import { clickSound, crackle, errorSound, isMuted, pickupSound, setMuted, unlockAudio, winSound } from './audio.js';
+import { clickSound, crackle, errorSound, isMuted, pickupSound, setMuted, stepChime, thunder, unlockAudio, winSound } from './audio.js';
 import { advanceDlg, freshState, hotspotsFor, say, takeItem, useItemOn, WIN_LINES } from './world.js';
 import { roundRect } from './paint.js';
 
@@ -192,6 +192,8 @@ function frame(now) {
   if (S.screen === 'play') {
     updateWalk(dt);
     if (S.scene === 'cottage') crackle();
+    // distant thunder, now and then, out in the storm
+    if ((S.scene === 'cottage' || S.scene === 'cliff') && Math.random() < dt * 0.02) thunder();
   }
   render(S.time);
   requestAnimationFrame(frame);
@@ -217,10 +219,16 @@ function boot() {
 // main.js watches the flags each frame instead of wiring every action.
 let lastInvCount = 0;
 let lastLit = false;
+let lastSteps = { chestOpen: false, shutterOiled: false, lensClean: false, oilFilled: false };
 setInterval(() => {
   if (shotMode) return;
   if (S.inv.length > lastInvCount) pickupSound();
   lastInvCount = S.inv.length;
+  // a soft chime when a puzzle step completes (the lamp itself gets the win fanfare)
+  for (const k of Object.keys(lastSteps)) {
+    if (S.flags[k] && !lastSteps[k]) stepChime();
+    lastSteps[k] = S.flags[k];
+  }
   if (S.flags.lampLit && !lastLit) winSound();
   lastLit = S.flags.lampLit;
 }, 200);
@@ -232,5 +240,5 @@ window.EMBERWICK = {
   get state() {
     return S;
   },
-  version: '1.2.0',
+  version: '1.3.0',
 };

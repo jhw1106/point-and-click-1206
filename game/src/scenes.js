@@ -40,6 +40,17 @@ function seaView(ctx, x, y, w, h, t, lit) {
   ctx.clip();
   // dusk sky
   vgrad(ctx, x, y, w, h * 0.55, [[0, '#1d2b45'], [1, '#4a5a74']]);
+  // storm clouds drifting slowly across the sky
+  ctx.fillStyle = 'rgba(14,20,32,0.55)';
+  for (let i = 0; i < 3; i++) {
+    const cw = w * 0.55;
+    const cx = x - cw / 2 + ((prand(i + 40) * (w + cw) + t * 7) % (w + cw));
+    const cy = y + h * (0.06 + prand(i + 60) * 0.16);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, cw * 0.5, h * 0.07, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + cw * 0.24, cy + h * 0.03, cw * 0.32, h * 0.05, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // moon glow
   glow(ctx, x + w * 0.78, y + h * 0.2, 46, 'rgba(220,225,200,0.5)', 0.8);
   ctx.fillStyle = '#e8e6cf';
@@ -72,25 +83,30 @@ function seaView(ctx, x, y, w, h, t, lit) {
   ctx.fillStyle = '#8a2f24';
   ctx.fillRect(x + w * 0.08, y + h * 0.3, w * 0.04, h * 0.05);
   if (lit) glow(ctx, x + w * 0.1, y + h * 0.32, 40, 'rgba(255,220,120,0.8)', 0.9);
-  // the ship: heading for the rocks, or turning away when lit
+  // the ship: heading for the rocks, or turning away when lit.
+  // She rides the swell, rolling gently with each wave.
   const sx = lit ? x + w * 0.62 : x + w * 0.42;
   const sy = y + h * 0.66 + Math.sin(t * 1.8) * 2;
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.rotate(Math.sin(t * 0.9) * 0.035);
   ctx.fillStyle = '#0d141c';
   ctx.beginPath();
-  ctx.moveTo(sx - 34, sy);
-  ctx.lineTo(sx + 34, sy);
-  ctx.lineTo(sx + 26, sy + 12);
-  ctx.lineTo(sx - 26, sy + 12);
+  ctx.moveTo(-34, 0);
+  ctx.lineTo(34, 0);
+  ctx.lineTo(26, 12);
+  ctx.lineTo(-26, 12);
   ctx.closePath();
   ctx.fill();
-  ctx.fillRect(sx - 2, sy - 34, 3, 34);
+  ctx.fillRect(-2, -34, 3, 34);
   ctx.fillStyle = lit ? '#e8dcc0' : '#5a5148';
   ctx.beginPath();
-  ctx.moveTo(sx, sy - 32);
-  ctx.lineTo(sx + (lit ? 26 : 20), sy - 6);
-  ctx.lineTo(sx, sy - 6);
+  ctx.moveTo(0, -32);
+  ctx.lineTo(lit ? 26 : 20, -6);
+  ctx.lineTo(0, -6);
   ctx.closePath();
   ctx.fill();
+  ctx.restore();
   rain(ctx, x, y, w, h, t);
   ctx.restore();
 }
@@ -127,10 +143,12 @@ function woodFloor(ctx, t, warm) {
     ctx.ellipse(gx + 90, gy + 8, 7, 3, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
-  // warm firelight pool spilling across the floor (cottage only)
+  // warm firelight pool spilling across the floor (cottage only),
+  // flickering with the fire
   if (warm) {
+    const flick = 0.85 + 0.25 * Math.sin(t * 7) + 0.12 * Math.sin(t * 13.7);
     const g = ctx.createRadialGradient(150, FLOOR + 40, 10, 150, FLOOR + 40, 260);
-    g.addColorStop(0, 'rgba(255,150,50,0.14)');
+    g.addColorStop(0, `rgba(255,150,50,${(0.14 * flick).toFixed(3)})`);
     g.addColorStop(1, 'rgba(255,150,50,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, FLOOR, 420, H - FLOOR);
@@ -191,14 +209,15 @@ export function paintCottage(ctx, S, t) {
   ctx.moveTo(728, 225);
   ctx.lineTo(1002, 225);
   ctx.stroke();
-  // rain on the glass
+  // rain streaks running down the glass, falling as the storm drives on
   ctx.strokeStyle = 'rgba(255,255,255,0.14)';
   ctx.lineWidth = 1;
   for (let i = 0; i < 8; i++) {
     const rx = 740 + prand(i + 200) * 250;
+    const ry = 90 + ((prand(i + 300) * 260 + t * 55) % 260);
     ctx.beginPath();
-    ctx.moveTo(rx, 90 + prand(i + 300) * 60);
-    ctx.lineTo(rx - 3, 130 + prand(i + 300) * 60);
+    ctx.moveTo(rx, ry);
+    ctx.lineTo(rx - 3, ry + 40);
     ctx.stroke();
   }
 
@@ -289,11 +308,11 @@ export function paintCottage(ctx, S, t) {
 
   // Tobin by the fire
   shadow(ctx, 400, 500, 66);
-  drawTobin(ctx, 400, 500, 150);
+  drawTobin(ctx, 400, 500, 150, t);
 
   // Brine the cat on the rug
   shadow(ctx, 600, 496, 46);
-  drawCat(ctx, 600, 496, 78, F.catAwake);
+  drawCat(ctx, 600, 496, 78, F.catAwake, t);
 
   // sea chest under the window's right side
   ctx.fillStyle = '#4a2c14';
@@ -365,7 +384,7 @@ export function paintCottage(ctx, S, t) {
   ctx.fillStyle = '#2c2c34';
   roundRect(ctx, 1080, 92, 32, 44, 6);
   ctx.fill();
-  glow(ctx, 1096, 114, 34, 'rgba(255,200,110,0.55)', 0.7);
+  glow(ctx, 1096, 114, 34, 'rgba(255,200,110,0.55)', 0.6 + 0.15 * Math.sin(t * 2.3));
   ctx.fillStyle = '#ffd98a';
   ctx.beginPath();
   ctx.arc(1096, 114, 8, 0, Math.PI * 2);
@@ -373,7 +392,7 @@ export function paintCottage(ctx, S, t) {
 
   // Mara, walking the floor
   shadow(ctx, S.mara.x, FLOOR, 52);
-  drawMara(ctx, S.mara.x, FLOOR, 150, S.mara.walkPhase, S.mara.facing);
+  drawMara(ctx, S.mara.x, FLOOR, 150, S.mara.walkPhase, S.mara.facing, t);
 
   vignette(ctx);
 }
@@ -437,8 +456,10 @@ export function paintCliff(ctx, S, t) {
   ctx.fillStyle = '#8a5f30';
   ctx.fillRect(210, 452, 70, 10);
   shadow(ctx, 245, 470, 34);
-  drawCat(ctx, 245, 470, 62, true);
-  // gull on the roof
+  drawCat(ctx, 245, 470, 62, true, t);
+  // gull on the roof, bobbing against the wind
+  ctx.save();
+  ctx.translate(0, Math.sin(t * 1.1) * 2);
   ctx.fillStyle = '#e8ecf0';
   ctx.beginPath();
   ctx.ellipse(240, 230, 32, 14, -0.2, 0, Math.PI * 2);
@@ -459,6 +480,7 @@ export function paintCliff(ctx, S, t) {
   ctx.moveTo(226, 226);
   ctx.quadraticCurveTo(240, 210, 256, 224);
   ctx.stroke();
+  ctx.restore();
 
   // storm shutter door to the lamp room, right: stone arch, wooden shutter
   ctx.fillStyle = '#6a6a62';
@@ -518,7 +540,7 @@ export function paintCliff(ctx, S, t) {
   ctx.fillStyle = '#2c2c34';
   roundRect(ctx, 974, 160, 32, 44, 6);
   ctx.fill();
-  glow(ctx, 990, 182, 36, 'rgba(255,200,110,0.55)', 0.7);
+  glow(ctx, 990, 182, 36, 'rgba(255,200,110,0.55)', 0.6 + 0.15 * Math.sin(t * 2.3 + 1.4));
   ctx.fillStyle = '#ffd98a';
   ctx.beginPath();
   ctx.arc(990, 182, 8, 0, Math.PI * 2);
@@ -544,7 +566,7 @@ export function paintCliff(ctx, S, t) {
 
   // Mara, walking the path
   shadow(ctx, S.mara.x, FLOOR, 52);
-  drawMara(ctx, S.mara.x, FLOOR, 150, S.mara.walkPhase, S.mara.facing);
+  drawMara(ctx, S.mara.x, FLOOR, 150, S.mara.walkPhase, S.mara.facing, t);
 
   vignette(ctx);
 }
@@ -634,6 +656,16 @@ export function paintLampRoom(ctx, S, t) {
     ctx.restore();
   }
 
+  // lamplight shimmer washing the walls once the lamp burns
+  if (F.lampLit) {
+    const sh = 0.05 + 0.025 * Math.sin(t * 3.1);
+    const g = ctx.createRadialGradient(640, 268, 20, 640, 268, 560);
+    g.addColorStop(0, `rgba(255,214,120,${sh.toFixed(3)})`);
+    g.addColorStop(1, 'rgba(255,214,120,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
   // oil reservoir + crank at the base
   ctx.fillStyle = '#2c4a5a';
   roundRect(ctx, 790, 420, 74, 60, 8);
@@ -655,7 +687,7 @@ export function paintLampRoom(ctx, S, t) {
 
   // Mara
   shadow(ctx, S.mara.x, FLOOR, 52);
-  drawMara(ctx, S.mara.x, FLOOR, 150, S.mara.walkPhase, S.mara.facing);
+  drawMara(ctx, S.mara.x, FLOOR, 150, S.mara.walkPhase, S.mara.facing, t);
 
   vignette(ctx);
 }

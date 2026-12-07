@@ -94,10 +94,16 @@ export function glow(ctx, x, y, r, color, alpha) {
   ctx.restore();
 }
 
+// A blink: eyes close for a short beat every few seconds.
+// t is the scene clock, seed staggers each character's rhythm.
+export function blink(t, seed) {
+  return ((t + seed) % 3.6) < 0.12;
+}
+
 // ---- Characters (painted, silhouette-readable) ----
 
 // Mara, the lighthouse keeper: red shawl, dark hair in a bun, long skirt.
-export function drawMara(ctx, x, y, s, phase, facing) {
+export function drawMara(ctx, x, y, s, phase, facing, t) {
   // y = floor (feet). s = height in px (~150).
   ctx.save();
   ctx.translate(x, y);
@@ -166,9 +172,20 @@ export function drawMara(ctx, x, y, s, phase, facing) {
   ctx.fill();
   // face: eyes, brows, a small determined smile, a blush from the cold
   ctx.fillStyle = '#2c1c14';
-  ctx.beginPath();
-  ctx.arc(s * 0.032, -s * 0.89 + bob, s * 0.011, 0, Math.PI * 2);
-  ctx.fill();
+  if (blink(t, 0.7)) {
+    // blinking: the eye is a short closed line
+    ctx.strokeStyle = '#2c1c14';
+    ctx.lineWidth = s * 0.008;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(s * 0.018, -s * 0.89 + bob);
+    ctx.lineTo(s * 0.046, -s * 0.89 + bob);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(s * 0.032, -s * 0.89 + bob, s * 0.011, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.strokeStyle = '#2c1c14';
   ctx.lineWidth = s * 0.008;
   ctx.lineCap = 'round';
@@ -208,7 +225,7 @@ export function drawMara(ctx, x, y, s, phase, facing) {
 }
 
 // Old Tobin, seated by the fire: white beard, navy peacoat, flat cap.
-export function drawTobin(ctx, x, y, s) {
+export function drawTobin(ctx, x, y, s, t) {
   ctx.save();
   ctx.translate(x, y);
   // armchair
@@ -265,10 +282,23 @@ export function drawTobin(ctx, x, y, s) {
   ctx.lineTo(s * 0.07, -s * 0.72);
   ctx.stroke();
   ctx.fillStyle = '#2c1c14';
-  ctx.beginPath();
-  ctx.arc(-s * 0.045, -s * 0.69, s * 0.012, 0, Math.PI * 2);
-  ctx.arc(s * 0.045, -s * 0.69, s * 0.012, 0, Math.PI * 2);
-  ctx.fill();
+  if (blink(t, 1.9)) {
+    // blinking: both eyes close to short lines
+    ctx.strokeStyle = '#2c1c14';
+    ctx.lineWidth = s * 0.009;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.058, -s * 0.69);
+    ctx.lineTo(-s * 0.032, -s * 0.69);
+    ctx.moveTo(s * 0.032, -s * 0.69);
+    ctx.lineTo(s * 0.058, -s * 0.69);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(-s * 0.045, -s * 0.69, s * 0.012, 0, Math.PI * 2);
+    ctx.arc(s * 0.045, -s * 0.69, s * 0.012, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.strokeStyle = '#8a5a3a';
   ctx.lineWidth = s * 0.012;
   ctx.beginPath();
@@ -280,7 +310,7 @@ export function drawTobin(ctx, x, y, s) {
   ctx.ellipse(0, -s * 0.75, s * 0.12, s * 0.05, 0, Math.PI, Math.PI * 2);
   ctx.fill();
   ctx.fillRect(-s * 0.12, -s * 0.78, s * 0.24, s * 0.03);
-  // pipe with a wisp of smoke curling up
+  // pipe with smoke curling up, drifting with the air
   ctx.strokeStyle = '#6b4a2f';
   ctx.lineWidth = s * 0.025;
   ctx.beginPath();
@@ -291,14 +321,30 @@ export function drawTobin(ctx, x, y, s) {
   ctx.lineWidth = s * 0.014;
   ctx.beginPath();
   ctx.moveTo(s * 0.16, -s * 0.6);
-  ctx.quadraticCurveTo(s * 0.2, -s * 0.68, s * 0.15, -s * 0.74);
-  ctx.quadraticCurveTo(s * 0.11, -s * 0.8, s * 0.16, -s * 0.86);
+  for (let i = 1; i <= 8; i++) {
+    const yy = -s * 0.6 - (i / 8) * s * 0.28;
+    const xx = s * 0.16 + Math.sin(t * 1.6 + i * 0.9) * s * 0.03;
+    ctx.lineTo(xx, yy);
+  }
   ctx.stroke();
+  // a second wisp that rises and fades, over and over
+  const rise = (t * 0.22 + 0.4) % 1;
+  ctx.save();
+  ctx.globalAlpha = 0.3 * (1 - rise);
+  ctx.strokeStyle = 'rgba(220,220,210,0.6)';
+  ctx.lineWidth = s * 0.011;
+  ctx.beginPath();
+  ctx.moveTo(s * 0.18, -s * (0.62 + rise * 0.3));
+  ctx.quadraticCurveTo(
+    s * (0.22 + Math.sin(t * 1.3) * 0.03), -s * (0.72 + rise * 0.3),
+    s * 0.16, -s * (0.82 + rise * 0.3));
+  ctx.stroke();
+  ctx.restore();
   ctx.restore();
 }
 
 // Brine, the ginger cat, curled on the rug (awake: sitting up).
-export function drawCat(ctx, x, y, s, awake) {
+export function drawCat(ctx, x, y, s, awake, t) {
   ctx.save();
   ctx.translate(x, y);
   ctx.fillStyle = '#c97b2e';
@@ -318,12 +364,13 @@ export function drawCat(ctx, x, y, s, awake) {
     ctx.lineTo(s * 0.08, -s * 0.76);
     ctx.lineTo(s * 0.02, -s * 0.62);
     ctx.fill();
-    // tail curled around
+    // tail curled around, flicking with the storm's mood
+    const flick = Math.sin(t * 2.2) * 0.22;
     ctx.strokeStyle = '#c97b2e';
     ctx.lineWidth = s * 0.09;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(s * 0.2, -s * 0.1, s * 0.22, -Math.PI * 0.4, Math.PI * 0.6);
+    ctx.arc(s * 0.2, -s * 0.1, s * 0.22, -Math.PI * 0.4 + flick, Math.PI * 0.6 + flick);
     ctx.stroke();
     // pink inner ears
     ctx.fillStyle = '#e8a0a0';
@@ -346,17 +393,29 @@ export function drawCat(ctx, x, y, s, awake) {
       ctx.lineTo(s * 0.3, (wy - 0.04) * s);
       ctx.stroke();
     }
-    // eyes with a glint, pink nose
-    ctx.fillStyle = '#2c1c14';
-    ctx.beginPath();
-    ctx.arc(-s * 0.06, -s * 0.5, s * 0.025, 0, Math.PI * 2);
-    ctx.arc(s * 0.06, -s * 0.5, s * 0.025, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(-s * 0.052, -s * 0.508, s * 0.008, 0, Math.PI * 2);
-    ctx.arc(s * 0.068, -s * 0.508, s * 0.008, 0, Math.PI * 2);
-    ctx.fill();
+    // eyes with a glint, pink nose — blinking now and then
+    if (blink(t, 2.6)) {
+      ctx.strokeStyle = '#2c1c14';
+      ctx.lineWidth = s * 0.012;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.075, -s * 0.5);
+      ctx.lineTo(-s * 0.045, -s * 0.5);
+      ctx.moveTo(s * 0.045, -s * 0.5);
+      ctx.lineTo(s * 0.075, -s * 0.5);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#2c1c14';
+      ctx.beginPath();
+      ctx.arc(-s * 0.06, -s * 0.5, s * 0.025, 0, Math.PI * 2);
+      ctx.arc(s * 0.06, -s * 0.5, s * 0.025, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-s * 0.052, -s * 0.508, s * 0.008, 0, Math.PI * 2);
+      ctx.arc(s * 0.068, -s * 0.508, s * 0.008, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.fillStyle = '#c96a7a';
     ctx.beginPath();
     ctx.moveTo(-s * 0.03, -s * 0.44);
@@ -365,9 +424,10 @@ export function drawCat(ctx, x, y, s, awake) {
     ctx.closePath();
     ctx.fill();
   } else {
-    // curled asleep
+    // curled asleep, breathing slowly
+    const breath = 1 + 0.03 * Math.sin(t * 1.4);
     ctx.beginPath();
-    ctx.ellipse(0, -s * 0.12, s * 0.42, s * 0.16, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -s * 0.12, s * 0.42 * breath, s * 0.16 * breath, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
     ctx.arc(-s * 0.3, -s * 0.16, s * 0.14, 0, Math.PI * 2);
