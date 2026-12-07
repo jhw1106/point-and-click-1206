@@ -378,6 +378,177 @@ export function paintCottage(ctx, S, t) {
   vignette(ctx);
 }
 
+// ---- the cliff path ----
+
+export function paintCliff(ctx, S, t) {
+  const F = S.flags;
+  // open sky and sea above the cliff (the same storm, seen wide)
+  seaView(ctx, 0, 0, W, 380, t, F.lampLit);
+  // rocky cliff ground
+  vgrad(ctx, 0, 380, W, H - 380, [[0, '#4a4034'], [0.5, '#3a3226'], [1, '#2a241a']]);
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 10; i++) {
+    const sx = 40 + prand(i + 500) * (W - 80);
+    const sy = 400 + prand(i + 600) * 220;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 14 + prand(i + 550) * 22, 6 + prand(i + 650) * 6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // worn dirt path across the ground
+  ctx.fillStyle = 'rgba(120,96,64,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(640, 470, 560, 26, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // boathouse, left: timber hut with a slanted roof, open front
+  ctx.fillStyle = '#3a2a16';
+  ctx.beginPath();
+  ctx.moveTo(90, 300);
+  ctx.lineTo(240, 240);
+  ctx.lineTo(400, 300);
+  ctx.lineTo(400, 320);
+  ctx.lineTo(90, 320);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#5d4426';
+  ctx.fillRect(100, 320, 12, 180);
+  ctx.fillRect(378, 320, 12, 180);
+  ctx.fillStyle = '#4a3018';
+  ctx.fillRect(100, 320, 290, 14);
+  // planks on the back wall
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 2;
+  for (let x = 140; x < 380; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 334);
+    ctx.lineTo(x, 500);
+    ctx.stroke();
+  }
+  // rowboat inside, with Brine aboard
+  ctx.fillStyle = '#6b4423';
+  ctx.beginPath();
+  ctx.moveTo(150, 470);
+  ctx.lineTo(340, 470);
+  ctx.lineTo(320, 496);
+  ctx.lineTo(170, 496);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#8a5f30';
+  ctx.fillRect(210, 452, 70, 10);
+  shadow(ctx, 245, 470, 34);
+  drawCat(ctx, 245, 470, 62, true);
+  // gull on the roof
+  ctx.fillStyle = '#e8ecf0';
+  ctx.beginPath();
+  ctx.ellipse(240, 230, 32, 14, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(266, 219, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#c98f1e';
+  ctx.beginPath();
+  ctx.moveTo(274, 217);
+  ctx.lineTo(287, 221);
+  ctx.lineTo(274, 223);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#8a949e';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(226, 226);
+  ctx.quadraticCurveTo(240, 210, 256, 224);
+  ctx.stroke();
+
+  // storm shutter door to the lamp room, right: stone arch, wooden shutter
+  ctx.fillStyle = '#6a6a62';
+  roundRect(ctx, 1010, 150, 200, 350, 24);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(1010, 240);
+  ctx.lineTo(1210, 240);
+  ctx.moveTo(1010, 330);
+  ctx.lineTo(1210, 330);
+  ctx.moveTo(1010, 420);
+  ctx.lineTo(1210, 420);
+  ctx.stroke();
+  // the shutter itself: salt-swollen planks, or swung open when oiled
+  if (F.shutterOiled) {
+    ctx.save();
+    ctx.translate(1030, 170);
+    ctx.rotate(-0.5);
+    ctx.fillStyle = '#7a5a34';
+    ctx.fillRect(0, 0, 120, 300);
+    ctx.strokeStyle = '#4a3018';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(0, 0, 120, 300);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(120, 300);
+    ctx.stroke();
+    ctx.restore();
+    glow(ctx, 1100, 320, 90, 'rgba(255,200,110,0.5)', 0.7);
+  } else {
+    ctx.fillStyle = '#7a5a34';
+    ctx.fillRect(1030, 170, 160, 310);
+    ctx.fillStyle = '#5d4426';
+    for (let x = 1060; x < 1190; x += 30) ctx.fillRect(x, 170, 6, 310);
+    ctx.strokeStyle = '#4a3018';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(1030, 170);
+    ctx.lineTo(1190, 480);
+    ctx.moveTo(1190, 170);
+    ctx.lineTo(1030, 480);
+    ctx.stroke();
+    // salt crust on the hinges
+    ctx.fillStyle = 'rgba(220,220,200,0.6)';
+    ctx.fillRect(1034, 200, 10, 26);
+    ctx.fillRect(1034, 430, 10, 26);
+  }
+  // hanging storm lantern by the door
+  ctx.strokeStyle = '#1c1206';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(990, 120);
+  ctx.lineTo(990, 160);
+  ctx.stroke();
+  ctx.fillStyle = '#2c2c34';
+  roundRect(ctx, 974, 160, 32, 44, 6);
+  ctx.fill();
+  glow(ctx, 990, 182, 36, 'rgba(255,200,110,0.55)', 0.7);
+  ctx.fillStyle = '#ffd98a';
+  ctx.beginPath();
+  ctx.arc(990, 182, 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // signpost: steps down to the cottage
+  ctx.fillStyle = '#4a3018';
+  ctx.fillRect(826, 410, 12, 90);
+  ctx.fillStyle = '#6b4423';
+  ctx.beginPath();
+  ctx.moveTo(780, 410);
+  ctx.lineTo(880, 410);
+  ctx.lineTo(868, 434);
+  ctx.lineTo(780, 434);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#f2e8c8';
+  ctx.font = 'bold 13px Georgia, serif';
+  ctx.fillText('COTTAGE', 790, 428);
+
+  // rain, heavier out here
+  rain(ctx, 0, 0, W, 500, t);
+
+  // Mara, walking the path
+  shadow(ctx, S.mara.x, FLOOR, 52);
+  drawMara(ctx, S.mara.x, FLOOR, 150, S.mara.walkPhase, S.mara.facing);
+
+  vignette(ctx);
+}
+
 // ---- the lamp room ----
 
 export function paintLampRoom(ctx, S, t) {

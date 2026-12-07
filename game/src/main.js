@@ -4,7 +4,7 @@
 
 import { drawDialogue, dialogueHit } from './dialogue.js';
 import { drawInventory, inventoryHit } from './inventory.js';
-import { paintCottage, paintHotspots, paintLampRoom, paintTitle } from './scenes.js';
+import { paintCottage, paintCliff, paintHotspots, paintLampRoom, paintTitle } from './scenes.js';
 import { applyShot } from './shots.js';
 import { clickSound, crackle, errorSound, isMuted, pickupSound, setMuted, unlockAudio, winSound } from './audio.js';
 import { advanceDlg, freshState, hotspotsFor, say, takeItem, useItemOn, WIN_LINES } from './world.js';
@@ -175,6 +175,7 @@ function render(t) {
     return;
   }
   if (S.scene === 'cottage') paintCottage(ctx, S, t);
+  else if (S.scene === 'cliff') paintCliff(ctx, S, t);
   else paintLampRoom(ctx, S, t);
   paintHotspots(ctx, S, t);
   drawDialogue(ctx, S);
@@ -231,5 +232,5 @@ window.EMBERWICK = {
   get state() {
     return S;
   },
-  version: '1.1.0',
+  version: '1.2.0',
 };

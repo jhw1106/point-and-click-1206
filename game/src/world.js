@@ -21,6 +21,7 @@ export function freshState() {
       oilTaken: false,
       clothTaken: false,
       matchesTaken: false,
+      shutterOiled: false,
       lensClean: false,
       oilFilled: false,
       lampLit: false,
@@ -68,7 +69,7 @@ export function tobinLines(S) {
     return ['Tobin', 'The lamp is full of oil. Strike your match — but if that lens is not clean, the light will smoke like a wet bonfire.'];
   }
   if (F.chestOpen) {
-    return ['Tobin', 'Oil and cloth, good. Matches off the mantel, then up the stairs — and mind your step, those stairs have tripped better keepers than you.'];
+    return ['Tobin', 'Oil and cloth, good. Matches off the mantel, then up the stairs — but mind the storm shutter on the cliff door, it sticks something awful. A drop of oil on its hinges will free it.'];
   }
   if (F.keyFound) {
     return ['Tobin', 'Ah, the brass key! Jingly thing, that is why he took it. The chest holds the oil — open it, and mind the cloth, it is older than me.'];
@@ -168,13 +169,13 @@ function cottageHotspots() {
       },
     },
     {
-      id: 'stairs', label: 'Stairs to the lamp', x: 1186, y: 140, w: 86, h: 360,
+      id: 'stairs', label: 'Stairs to the cliff path', x: 1186, y: 140, w: 86, h: 360,
       enabled: () => true,
       action(S) {
-        S.scene = 'lamp';
+        S.scene = 'cliff';
         S.mara.x = 200;
         S.mara.tx = 200;
-        say(S, 'Mara', 'Up the winding stair, where the great lens waits in the dark, probably judging me.');
+        say(S, 'Mara', 'Out onto the cliff path, where the rain comes in sideways and the sea shouts at the rocks. The lamp room is past the storm shutter.');
       },
     },
   ];
@@ -228,20 +229,76 @@ function lampHotspots() {
       },
     },
     {
-      id: 'stairsdown', label: 'Stairs down', x: 56, y: 200, w: 108, h: 300,
+      id: 'stairsdown', label: 'Steps down to the cliff', x: 56, y: 200, w: 108, h: 300,
+      enabled: () => true,
+      action(S) {
+        S.scene = 'cliff';
+        S.mara.x = 1100;
+        S.mara.tx = 1100;
+        say(S, 'Mara', 'Down the steps to the cliff path. The cottage is warm and close — but the lamp still waits.');
+      },
+    },
+  ];
+}
+
+function cliffHotspots() {
+  return [
+    {
+      id: 'cliffsea', label: 'Cliff edge', x: 420, y: 210, w: 360, h: 150,
+      enabled: () => true,
+      action(S) {
+        const F = S.flags;
+        say(S, 'Mara', F.lampLit
+          ? 'From the cliff edge the ship is turning, safe and away, sails full in the rain. The light did it.'
+          : 'From the cliff edge the whole black sea is laid out — and the ship, running before the storm, straight for the rocks. No pressure, then.');
+      },
+    },
+    {
+      id: 'boathouse', label: 'Boathouse', x: 110, y: 250, w: 290, h: 250,
+      enabled: () => true,
+      action(S) {
+        say(S, 'Mara', 'Brine has followed me out here — of course he has. He is sitting on the rowboat like a small ginger admiral, supervising the storm.');
+      },
+    },
+    {
+      id: 'gull', label: 'Storm gull', x: 230, y: 190, w: 90, h: 70,
+      enabled: () => true,
+      action(S) {
+        say(S, 'Mara', 'The storm gull screams over the waves, wings flat against the wind. The ship is closer to the rocks than I like — the lamp cannot wait.');
+      },
+    },
+    {
+      id: 'shutter', label: 'Storm shutter', x: 1020, y: 150, w: 180, h: 350,
+      enabled: () => true,
+      action(S) {
+        const F = S.flags;
+        if (!F.shutterOiled) {
+          say(S, 'Mara', 'The storm shutter is swollen shut with salt and rain — the hinges will not budge. A drop of oil would free them, if I had any to spare.');
+          return;
+        }
+        S.scene = 'lamp';
+        S.mara.x = 200;
+        S.mara.tx = 200;
+        say(S, 'Mara', 'The shutter swings open on its oiled hinges. Up the last steps, where the great lens waits in the dark, probably judging me.');
+      },
+    },
+    {
+      id: 'pathback', label: 'Steps down to the cottage', x: 780, y: 400, w: 120, h: 100,
       enabled: () => true,
       action(S) {
         S.scene = 'cottage';
         S.mara.x = 1150;
         S.mara.tx = 1150;
-        say(S, 'Mara', 'Back down to the warm cottage. The lamp still waits, if it is not lit yet.');
+        say(S, 'Mara', 'Back down the steps to the warm cottage. The lamp still waits, if it is not lit yet.');
       },
     },
   ];
 }
 
 export function hotspotsFor(S) {
-  return S.scene === 'cottage' ? cottageHotspots() : lampHotspots();
+  if (S.scene === 'cottage') return cottageHotspots();
+  if (S.scene === 'cliff') return cliffHotspots();
+  return lampHotspots();
 }
 
 // ---- using an inventory item on a hotspot ----
@@ -255,6 +312,22 @@ export function useItemOn(S, itemId, hotId) {
     S.selected = null;
     say(S, 'Mara', 'The brass key turns with a click that sounds like a small bell. Inside: the oil can and a folded lens cloth, waiting patiently for forty years.');
     return;
+  }
+  if (itemId === 'oil' && hotId === 'shutter' && S.scene === 'cliff') {
+    if (F.shutterOiled) return refuse('The hinges are already oiled and loose.');
+    F.shutterOiled = true;
+    S.selected = null;
+    say(S, 'Mara', 'I tip a little oil onto the salt-swollen hinges. They sigh, loosen — the shutter will swing now. The can still holds plenty for the lamp.');
+    return;
+  }
+  if (itemId === 'key' && hotId === 'shutter') {
+    return refuse('The brass key fits the sea chest, not this shutter. Salt-swollen hinges want oil, not keys.');
+  }
+  if (itemId === 'matches' && hotId === 'shutter') {
+    return refuse('The shutter is wet through — a match would only hiss. Oil, not fire, frees a salt-swollen hinge.');
+  }
+  if (itemId === 'cloth' && hotId === 'shutter') {
+    return refuse('I wipe the shutter. It stays jammed — salt in the hinges, not dirt on the wood.');
   }
   if (itemId === 'oil' && hotId === 'reservoir' && S.scene === 'lamp') {
     if (F.oilFilled) return refuse('The reservoir is already full.');

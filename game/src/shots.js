@@ -1,4 +1,4 @@
-// shots.js — deterministic states behind ?shot=cover|chest|lamp|win.
+// shots.js — deterministic states behind ?shot=cover|chest|cliff|lamp|win.
 // Each one plays the real game forward to a chosen moment, so the
 // screenshots are honest renders of the game's own code, and the same
 // shot always gives the same frame.
@@ -35,6 +35,19 @@ export function applyShot(S, name) {
     S.mara.x = 960;
     S.mara.tx = 960;
     say(S, 'Mara', 'The brass key turns with a click that sounds like a small bell. Inside: the oil can and a folded lens cloth, waiting patiently for forty years.');
+  } else if (name === 'cliff') {
+    S.scene = 'cliff';
+    F.tobinMet = true;
+    F.catAwake = true;
+    F.keyFound = true;
+    F.chestOpen = true;
+    F.oilTaken = true;
+    F.clothTaken = true;
+    F.matchesTaken = true;
+    S.inv = ['key', 'oil', 'cloth'];
+    S.mara.x = 480;
+    S.mara.tx = 480;
+    say(S, 'Mara', 'The storm shutter is swollen shut with salt and rain — the hinges will not budge. A drop of oil would free them, if I had any to spare.');
   } else if (name === 'lamp') {
     S.scene = 'lamp';
     F.tobinMet = true;
