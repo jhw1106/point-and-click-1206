@@ -95,7 +95,7 @@ function seaView(ctx, x, y, w, h, t, lit) {
   ctx.restore();
 }
 
-function woodFloor(ctx, t) {
+function woodFloor(ctx, t, warm) {
   vgrad(ctx, 0, FLOOR, W, H - FLOOR, [[0, '#6b4a2c'], [1, '#4a3018']]);
   ctx.strokeStyle = 'rgba(0,0,0,0.25)';
   ctx.lineWidth = 2;
@@ -112,6 +112,28 @@ function woodFloor(ctx, t) {
     ctx.moveTo(x, FLOOR);
     ctx.lineTo(x, H);
     ctx.stroke();
+  }
+  // plank grain: faint knots and streaks, deterministic per plank
+  ctx.strokeStyle = 'rgba(40,22,8,0.35)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 18; i++) {
+    const gx = 30 + prand(i + 700) * (W - 60);
+    const gy = FLOOR + 14 + prand(i + 800) * (H - FLOOR - 30);
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.quadraticCurveTo(gx + 30, gy + 3, gx + 64, gy - 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(gx + 90, gy + 8, 7, 3, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // warm firelight pool spilling across the floor (cottage only)
+  if (warm) {
+    const g = ctx.createRadialGradient(150, FLOOR + 40, 10, 150, FLOOR + 40, 260);
+    g.addColorStop(0, 'rgba(255,150,50,0.14)');
+    g.addColorStop(1, 'rgba(255,150,50,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, FLOOR, 420, H - FLOOR);
   }
 }
 
@@ -149,7 +171,12 @@ export function paintCottage(ctx, S, t) {
   ctx.fillStyle = '#7a6a4a';
   ctx.font = '11px Georgia, serif';
   ctx.fillText('EMBERWICK', 348, 132);
-  woodFloor(ctx, t);
+  // wainscot strip along the wall's base
+  ctx.fillStyle = '#4a3018';
+  ctx.fillRect(0, FLOOR - 26, W, 10);
+  ctx.fillStyle = 'rgba(201,162,94,0.35)';
+  ctx.fillRect(0, FLOOR - 28, W, 2);
+  woodFloor(ctx, t, true);
 
   // window with the storm outside
   ctx.fillStyle = '#2e1f10';
@@ -175,16 +202,19 @@ export function paintCottage(ctx, S, t) {
     ctx.stroke();
   }
 
-  // fireplace
+  // fireplace with varied brick tones and mortar
   ctx.fillStyle = '#5d5648';
   roundRect(ctx, 36, 170, 232, 330, 10);
   ctx.fill();
-  ctx.fillStyle = '#6e675a';
   for (let r = 0; r < 4; r++) {
     for (let c = 0; c < 3; c++) {
+      const shade = 0.85 + prand(r * 3 + c + 900) * 0.3;
+      ctx.fillStyle = `rgb(${Math.round(110 * shade)},${Math.round(103 * shade)},${Math.round(90 * shade)})`;
       ctx.fillRect(48 + c * 72, 182 + r * 62, 62, 52);
     }
   }
+  // firelight washing up the wall above the mantel
+  glow(ctx, 152, 240, 150, 'rgba(255,140,40,0.28)', 0.5 + 0.08 * Math.sin(t * 7));
   // firebox
   ctx.fillStyle = '#171008';
   roundRect(ctx, 78, 330, 148, 150, 8);
@@ -230,7 +260,7 @@ export function paintCottage(ctx, S, t) {
   ctx.closePath();
   ctx.fill();
 
-  // rug
+  // rug with woven rings and tassels
   ctx.fillStyle = '#7e2f26';
   ctx.beginPath();
   ctx.ellipse(620, 492, 168, 26, 0, 0, Math.PI * 2);
@@ -240,6 +270,22 @@ export function paintCottage(ctx, S, t) {
   ctx.beginPath();
   ctx.ellipse(620, 492, 140, 20, 0, 0, Math.PI * 2);
   ctx.stroke();
+  ctx.strokeStyle = 'rgba(201,162,94,0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(620, 492, 108, 15, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = '#d9c9a3';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 7; i++) {
+    const tx = 620 - 150 + i * 50;
+    ctx.beginPath();
+    ctx.moveTo(tx, 488);
+    ctx.lineTo(tx - 4, 478);
+    ctx.moveTo(tx, 496);
+    ctx.lineTo(tx - 4, 506);
+    ctx.stroke();
+  }
 
   // Tobin by the fire
   shadow(ctx, 400, 500, 66);
@@ -336,11 +382,26 @@ export function paintCottage(ctx, S, t) {
 
 export function paintLampRoom(ctx, S, t) {
   const F = S.flags;
-  // round room walls
-  vgrad(ctx, 0, 0, W, FLOOR, [[0, '#3d4a5c'], [0.7, '#2e3a48'], [1, '#232c38']]);
+  // round room walls with riveted steel panels
+  vgrad(ctx, 0, 0, W, FLOOR, [[0, '#46586e'], [0.5, '#33414f'], [0.7, '#2e3a48'], [1, '#232c38']]);
   ctx.fillStyle = '#1d2632';
   ctx.fillRect(0, 52, W, 14);
-  woodFloor(ctx, t);
+  ctx.fillStyle = 'rgba(201,162,94,0.5)';
+  for (const rx of [120, 420, 720, 1020, 1180]) {
+    ctx.beginPath();
+    ctx.arc(rx, 59, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // faint panel seams
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 1.5;
+  for (const px of [320, 640, 960]) {
+    ctx.beginPath();
+    ctx.moveTo(px, 66);
+    ctx.lineTo(px, FLOOR);
+    ctx.stroke();
+  }
+  woodFloor(ctx, t, false);
   // side windows with the sea
   for (const [wx, ww] of [[180, 240], [860, 240]]) {
     ctx.fillStyle = '#141c26';
@@ -370,12 +431,16 @@ export function paintLampRoom(ctx, S, t) {
   for (let i = 0; i < 5; i++) ctx.fillRect(66, 440 - i * 34, 88 - i * 12, 12);
   glow(ctx, 110, 230, 46, 'rgba(255,200,110,0.4)', 0.6);
 
-  // pedestal + Fresnel lens
+  // pedestal + Fresnel lens, brass catching the light
   ctx.fillStyle = '#3a3a40';
   roundRect(ctx, 560, 380, 160, 120, 8);
   ctx.fill();
+  ctx.fillStyle = 'rgba(201,162,94,0.35)';
+  ctx.fillRect(560, 380, 160, 6);
   ctx.fillStyle = '#2c2c32';
   ctx.fillRect(576, 360, 128, 26);
+  ctx.fillStyle = 'rgba(255,220,150,0.25)';
+  ctx.fillRect(576, 360, 128, 4);
   drawLens(ctx, 640, 268, 108, F.lensClean, F.lampLit, t);
 
   // rotating beam once the lamp burns
@@ -486,23 +551,28 @@ export function paintTitle(ctx, t) {
 }
 
 // Hotspot sparkles for the current scene.
+// v2: big glints with halo rings, so each usable spot reads clearly.
 export function paintHotspots(ctx, S, t) {
   for (const h of S.hotspots) {
     if (!h.enabled(S)) continue;
     const cx = h.x + h.w / 2;
     const cy = h.y + h.h / 2;
-    glint(ctx, cx, cy, t, false);
+    glint(ctx, cx, cy, t, true);
     if (S.showHotspotLabels || S.hover === h.id) {
       ctx.save();
-      ctx.font = 'bold 15px Georgia, serif';
+      ctx.font = 'bold 16px Georgia, serif';
       const tw = ctx.measureText(h.label).width;
       const lx = Math.max(8, Math.min(W - tw - 20, cx - tw / 2 - 8));
       const ly = Math.max(8, cy - h.h / 2 - 34);
-      ctx.fillStyle = 'rgba(20,14,6,0.85)';
-      roundRect(ctx, lx, ly, tw + 16, 26, 6);
+      ctx.fillStyle = 'rgba(20,14,6,0.9)';
+      roundRect(ctx, lx, ly, tw + 16, 27, 6);
       ctx.fill();
+      ctx.strokeStyle = '#c9a25e';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, lx, ly, tw + 16, 27, 6);
+      ctx.stroke();
       ctx.fillStyle = '#ffd98a';
-      ctx.fillText(h.label, lx + 8, ly + 18);
+      ctx.fillText(h.label, lx + 8, ly + 19);
       ctx.restore();
     }
   }

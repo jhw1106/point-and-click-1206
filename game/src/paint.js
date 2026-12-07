@@ -36,14 +36,25 @@ export function shadow(ctx, x, y, w) {
 }
 
 // A little golden sparkle that marks a usable hotspot.
+// v2: bigger, brighter, with a pulsing halo ring so a hotspot reads
+// as usable at a glance, even in a still screenshot.
 export function glint(ctx, x, y, t, big) {
-  const s = big ? 7 : 5;
-  const a = 0.45 + 0.35 * Math.sin(t * 2.4 + x);
+  const s = big ? 10 : 7;
+  const a = 0.55 + 0.35 * Math.sin(t * 2.4 + x);
   ctx.save();
+  // halo ring
+  ctx.globalAlpha = 0.28 + 0.18 * Math.sin(t * 2.4 + x);
+  ctx.strokeStyle = '#ffd98a';
+  ctx.lineWidth = 2;
+  ctx.shadowColor = '#ffbe4d';
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.arc(x, y, s + 9, 0, Math.PI * 2);
+  ctx.stroke();
   ctx.globalAlpha = a;
   ctx.fillStyle = '#ffd98a';
   ctx.shadowColor = '#ffbe4d';
-  ctx.shadowBlur = 12;
+  ctx.shadowBlur = 14;
   ctx.beginPath();
   ctx.moveTo(x, y - s);
   ctx.quadraticCurveTo(x, y, x + s, y);
@@ -92,7 +103,7 @@ export function drawMara(ctx, x, y, s, phase, facing) {
   ctx.translate(x, y);
   ctx.scale(facing, 1);
   const bob = Math.sin(phase) * s * 0.012;
-  // skirt
+  // skirt with folds and a hem trim
   ctx.fillStyle = '#5d2f33';
   ctx.beginPath();
   ctx.moveTo(-s * 0.16, -s * 0.42);
@@ -101,6 +112,22 @@ export function drawMara(ctx, x, y, s, phase, facing) {
   ctx.quadraticCurveTo(s * 0.24, -s * 0.05, s * 0.16, -s * 0.42);
   ctx.closePath();
   ctx.fill();
+  // skirt fold shadows
+  ctx.strokeStyle = 'rgba(30,10,12,0.5)';
+  ctx.lineWidth = s * 0.012;
+  for (const fx of [-0.08, 0.02, 0.1]) {
+    ctx.beginPath();
+    ctx.moveTo(fx * s, -s * 0.4);
+    ctx.quadraticCurveTo((fx + 0.02) * s, -s * 0.2, fx * s, -s * 0.02);
+    ctx.stroke();
+  }
+  // hem trim
+  ctx.strokeStyle = '#c9a25e';
+  ctx.lineWidth = s * 0.014;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.19, -s * 0.03);
+  ctx.quadraticCurveTo(0, s * 0.01, s * 0.19, -s * 0.03);
+  ctx.stroke();
   // shawl / torso
   ctx.fillStyle = '#a63a2e';
   ctx.beginPath();
@@ -117,6 +144,13 @@ export function drawMara(ctx, x, y, s, phase, facing) {
   ctx.moveTo(-s * 0.1, -s * 0.74);
   ctx.quadraticCurveTo(0, -s * 0.6, s * 0.1, -s * 0.74);
   ctx.stroke();
+  // shawl border dots
+  ctx.fillStyle = '#c9a25e';
+  for (const dx of [-0.09, -0.03, 0.03, 0.09]) {
+    ctx.beginPath();
+    ctx.arc(dx * s, -s * 0.47, s * 0.012, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // arm reaching slightly forward
   ctx.strokeStyle = '#a63a2e';
   ctx.lineWidth = s * 0.045;
@@ -130,13 +164,38 @@ export function drawMara(ctx, x, y, s, phase, facing) {
   ctx.beginPath();
   ctx.arc(0, -s * 0.88 + bob, s * 0.09, 0, Math.PI * 2);
   ctx.fill();
-  // hair: dark bun
+  // face: eyes, brows, a small determined smile, a blush from the cold
+  ctx.fillStyle = '#2c1c14';
+  ctx.beginPath();
+  ctx.arc(s * 0.032, -s * 0.89 + bob, s * 0.011, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#2c1c14';
+  ctx.lineWidth = s * 0.008;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(s * 0.02, -s * 0.915 + bob);
+  ctx.lineTo(s * 0.045, -s * 0.912 + bob);
+  ctx.stroke();
+  ctx.strokeStyle = '#a63a2e';
+  ctx.lineWidth = s * 0.01;
+  ctx.beginPath();
+  ctx.arc(s * 0.03, -s * 0.855 + bob, s * 0.02, Math.PI * 0.15, Math.PI * 0.85);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(200,80,60,0.35)';
+  ctx.beginPath();
+  ctx.arc(s * 0.055, -s * 0.865 + bob, s * 0.02, 0, Math.PI * 2);
+  ctx.fill();
+  // hair: dark bun with a red ribbon
   ctx.fillStyle = '#2c1c14';
   ctx.beginPath();
   ctx.arc(0, -s * 0.92 + bob, s * 0.095, Math.PI, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
   ctx.arc(0, -s * 0.99 + bob, s * 0.045, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#a63a2e';
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.99 + bob, s * 0.02, 0, Math.PI * 2);
   ctx.fill();
   // hair down the back
   ctx.beginPath();
@@ -159,7 +218,7 @@ export function drawTobin(ctx, x, y, s) {
   ctx.fillStyle = '#5d4030';
   roundRect(ctx, -s * 0.3, -s * 0.58, s * 0.6, s * 0.2, s * 0.06);
   ctx.fill();
-  // body
+  // body with brass buttons
   ctx.fillStyle = '#24344d';
   ctx.beginPath();
   ctx.moveTo(-s * 0.2, -s * 0.55);
@@ -168,6 +227,12 @@ export function drawTobin(ctx, x, y, s) {
   ctx.lineTo(-s * 0.16, -s * 0.2);
   ctx.closePath();
   ctx.fill();
+  ctx.fillStyle = '#c9a25e';
+  for (const by of [-0.48, -0.38, -0.28]) {
+    ctx.beginPath();
+    ctx.arc(0, by * s, s * 0.014, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // beard
   ctx.fillStyle = '#e8e2d4';
   ctx.beginPath();
@@ -175,23 +240,59 @@ export function drawTobin(ctx, x, y, s) {
   ctx.quadraticCurveTo(0, -s * 0.34, s * 0.1, -s * 0.62);
   ctx.quadraticCurveTo(0, -s * 0.5, -s * 0.1, -s * 0.62);
   ctx.fill();
+  // beard wisp strands
+  ctx.strokeStyle = 'rgba(150,140,120,0.6)';
+  ctx.lineWidth = s * 0.008;
+  for (const bx of [-0.04, 0, 0.04]) {
+    ctx.beginPath();
+    ctx.moveTo(bx * s, -s * 0.52);
+    ctx.lineTo(bx * s, -s * 0.4);
+    ctx.stroke();
+  }
   // head
   ctx.fillStyle = '#e5b98d';
   ctx.beginPath();
   ctx.arc(0, -s * 0.68, s * 0.1, 0, Math.PI * 2);
   ctx.fill();
+  // bushy brows, warm eyes, a smile hidden in the beard
+  ctx.strokeStyle = '#e8e2d4';
+  ctx.lineWidth = s * 0.02;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.07, -s * 0.72);
+  ctx.lineTo(-s * 0.02, -s * 0.725);
+  ctx.moveTo(s * 0.02, -s * 0.725);
+  ctx.lineTo(s * 0.07, -s * 0.72);
+  ctx.stroke();
+  ctx.fillStyle = '#2c1c14';
+  ctx.beginPath();
+  ctx.arc(-s * 0.045, -s * 0.69, s * 0.012, 0, Math.PI * 2);
+  ctx.arc(s * 0.045, -s * 0.69, s * 0.012, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#8a5a3a';
+  ctx.lineWidth = s * 0.012;
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.63, s * 0.03, Math.PI * 0.15, Math.PI * 0.85);
+  ctx.stroke();
   // cap
   ctx.fillStyle = '#2c2c34';
   ctx.beginPath();
   ctx.ellipse(0, -s * 0.75, s * 0.12, s * 0.05, 0, Math.PI, Math.PI * 2);
   ctx.fill();
   ctx.fillRect(-s * 0.12, -s * 0.78, s * 0.24, s * 0.03);
-  // pipe with a wisp of smoke
+  // pipe with a wisp of smoke curling up
   ctx.strokeStyle = '#6b4a2f';
   ctx.lineWidth = s * 0.025;
   ctx.beginPath();
   ctx.moveTo(s * 0.07, -s * 0.6);
   ctx.lineTo(s * 0.16, -s * 0.58);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(220,220,210,0.45)';
+  ctx.lineWidth = s * 0.014;
+  ctx.beginPath();
+  ctx.moveTo(s * 0.16, -s * 0.6);
+  ctx.quadraticCurveTo(s * 0.2, -s * 0.68, s * 0.15, -s * 0.74);
+  ctx.quadraticCurveTo(s * 0.11, -s * 0.8, s * 0.16, -s * 0.86);
   ctx.stroke();
   ctx.restore();
 }
@@ -224,11 +325,44 @@ export function drawCat(ctx, x, y, s, awake) {
     ctx.beginPath();
     ctx.arc(s * 0.2, -s * 0.1, s * 0.22, -Math.PI * 0.4, Math.PI * 0.6);
     ctx.stroke();
-    // eyes
+    // pink inner ears
+    ctx.fillStyle = '#e8a0a0';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.1, -s * 0.62);
+    ctx.lineTo(-s * 0.08, -s * 0.7);
+    ctx.lineTo(-s * 0.05, -s * 0.62);
+    ctx.moveTo(s * 0.1, -s * 0.62);
+    ctx.lineTo(s * 0.08, -s * 0.7);
+    ctx.lineTo(s * 0.05, -s * 0.62);
+    ctx.fill();
+    // whiskers
+    ctx.strokeStyle = 'rgba(240,230,210,0.8)';
+    ctx.lineWidth = s * 0.012;
+    for (const wy of [-0.46, -0.42]) {
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.14, wy * s);
+      ctx.lineTo(-s * 0.3, (wy - 0.04) * s);
+      ctx.moveTo(s * 0.14, wy * s);
+      ctx.lineTo(s * 0.3, (wy - 0.04) * s);
+      ctx.stroke();
+    }
+    // eyes with a glint, pink nose
     ctx.fillStyle = '#2c1c14';
     ctx.beginPath();
-    ctx.arc(-s * 0.06, -s * 0.5, s * 0.02, 0, Math.PI * 2);
-    ctx.arc(s * 0.06, -s * 0.5, s * 0.02, 0, Math.PI * 2);
+    ctx.arc(-s * 0.06, -s * 0.5, s * 0.025, 0, Math.PI * 2);
+    ctx.arc(s * 0.06, -s * 0.5, s * 0.025, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-s * 0.052, -s * 0.508, s * 0.008, 0, Math.PI * 2);
+    ctx.arc(s * 0.068, -s * 0.508, s * 0.008, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c96a7a';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.03, -s * 0.44);
+    ctx.lineTo(s * 0.03, -s * 0.44);
+    ctx.lineTo(0, -s * 0.41);
+    ctx.closePath();
     ctx.fill();
   } else {
     // curled asleep

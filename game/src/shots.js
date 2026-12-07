@@ -24,7 +24,7 @@ export function applyShot(S, name) {
     S.inv = ['key', 'oil', 'cloth'];
     S.mara.x = 660;
     S.mara.tx = 660;
-    say(S, 'Tobin', 'Oil and cloth, good. The lamp wants both, and matches off the mantel. Up the stairs, mind your step.');
+    say(S, 'Tobin', 'Oil and cloth, good. Matches off the mantel, then up the stairs — and mind your step, those stairs have tripped better keepers than you.');
   } else if (name === 'chest') {
     S.scene = 'cottage';
     F.catAwake = true;
@@ -34,7 +34,7 @@ export function applyShot(S, name) {
     S.inv = ['key', 'oil'];
     S.mara.x = 960;
     S.mara.tx = 960;
-    say(S, 'Mara', 'The brass key turns with a satisfying click. Inside: the oil can and a folded lens cloth.');
+    say(S, 'Mara', 'The brass key turns with a click that sounds like a small bell. Inside: the oil can and a folded lens cloth, waiting patiently for forty years.');
   } else if (name === 'lamp') {
     S.scene = 'lamp';
     F.tobinMet = true;
@@ -47,7 +47,7 @@ export function applyShot(S, name) {
     S.inv = ['oil', 'cloth', 'matches'];
     S.mara.x = 470;
     S.mara.tx = 470;
-    say(S, 'Mara', 'The great lens is filmed with salt and soot. It needs a good wipe with the lens cloth before it will shine.');
+    say(S, 'Mara', 'The great lens is filmed with salt and soot — looking through it is like looking through a dirty teacup. The lens cloth will fix that.');
   } else if (name === 'win') {
     S.scene = 'lamp';
     F.tobinMet = true;
@@ -64,6 +64,6 @@ export function applyShot(S, name) {
     S.inv = ['oil', 'matches'];
     S.mara.x = 470;
     S.mara.tx = 470;
-    say(S, 'Mara', 'The match flares — the wick catches — and the great lens wakes. The light holds!');
+    say(S, 'Mara', 'The match flares — the wick catches — and the great lens wakes, throwing its beam across the black water. The light holds!');
   }
 }

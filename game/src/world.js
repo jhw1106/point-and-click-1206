@@ -62,22 +62,22 @@ export function takeItem(S, id) {
 export function tobinLines(S) {
   const F = S.flags;
   if (F.lampLit) {
-    return ['Tobin', 'She burns bright, Mara! That ship will see us now. You did your old uncle proud.'];
+    return ['Tobin', 'She burns bright, Mara! That ship can see us all the way to the next county. Your old uncle is proud — and so is the cat, though he would never admit it.'];
   }
   if (F.oilFilled) {
-    return ['Tobin', 'The lamp’s full of oil. Strike a match, girl — and mind the lens is clean, or the light will smoke.'];
+    return ['Tobin', 'The lamp is full of oil. Strike your match — but if that lens is not clean, the light will smoke like a wet bonfire.'];
   }
   if (F.chestOpen) {
-    return ['Tobin', 'Oil and cloth, good. The lamp wants both, and matches off the mantel. Up the stairs, mind your step.'];
+    return ['Tobin', 'Oil and cloth, good. Matches off the mantel, then up the stairs — and mind your step, those stairs have tripped better keepers than you.'];
   }
   if (F.keyFound) {
-    return ['Tobin', 'Ah, the brass key! The sea chest holds the oil, I reckon. Brine only stole it because it jingles.'];
+    return ['Tobin', 'Ah, the brass key! Jingly thing, that is why he took it. The chest holds the oil — open it, and mind the cloth, it is older than me.'];
   }
   if (F.tobinMet) {
-    return ['Tobin', 'The ship’s coming in too close to the rocks, Mara. Brine the cat’s been at my key again — check under his paws.'];
+    return ['Tobin', 'That ship is close enough to count its barnacles, Mara. Brine has been at my key again — check under his paws. He only steals what jingles, the magpie.'];
   }
   F.tobinMet = true;
-  return ['Tobin', 'Evening, Mara. That ship out there is running before the storm, and our lamp’s dark. The oil’s in the sea chest — but Brine’s hidden the key again, the little thief.'];
+  return ['Tobin', 'Evening, Mara. That ship is running before the storm with no light to steer by — and our lamp is dark as a cellar. The oil is in the sea chest. The key? Brine stole it again. The cat runs this lighthouse, I just live here.'];
 }
 
 // ---- hotspot actions ----
@@ -91,14 +91,14 @@ function cottageHotspots() {
         const F = S.flags;
         say(S, 'Mara', F.lampLit
           ? 'The ship is turning away from the rocks, sails full. The light did it.'
-          : 'Rain lashes the glass. Out past the breakers a ship is running for the harbour — straight for the rocks. The lamp must burn tonight.');
+          : 'Rain lashes the glass. Out past the breakers a ship is running for the harbour — straight for the rocks. If the lamp stays dark tonight, that ship stays on the rocks.');
       },
     },
     {
       id: 'fireplace', label: 'Fireplace', x: 40, y: 180, w: 230, h: 300,
       enabled: () => true,
       action(S) {
-        say(S, 'Mara', 'The fire pops and sighs. It has kept this cottage warm for forty winters — but it cannot light the great lamp.');
+        say(S, 'Mara', 'The fire pops and sighs. Forty winters it has warmed this cottage — and not once has it offered to light the lamp. Typical.');
       },
     },
     {
@@ -106,7 +106,7 @@ function cottageHotspots() {
       enabled: (S) => !S.flags.matchesTaken,
       action(S) {
         takeItem(S, 'matches');
-        say(S, 'Mara', 'A box of long matches from the mantel. One strike is all the lamp will need.');
+        say(S, 'Mara', 'Long matches, dry as a bone. One strike is all the lamp will ever need — assuming the lens is clean and the oil is in.');
       },
     },
     {
@@ -126,11 +126,11 @@ function cottageHotspots() {
           F.catAwake = true;
           F.keyFound = true;
           say(S, 'Brine', 'Mrrp! (Brine stretches, yawns — and something brass jingles out from under his paws.)', [
-            ['Mara', 'The brass key! You thieving little furball.'],
+            ['Mara', 'The brass key! You thieving little furball. Caught red-pawed, and you do not even look sorry.'],
           ]);
           takeItem(S, 'key');
         } else if (!F.chestOpen) {
-          say(S, 'Brine', 'Purrr. (Brine kneads the rug, very pleased with himself.)');
+          say(S, 'Brine', 'Purrr. (Brine kneads the rug, smug as a mayor.)');
         } else {
           say(S, 'Brine', 'Mrrp. (Brine watches the fire, tail-tip flicking, as if he lit the lamp himself.)');
         }
@@ -143,13 +143,13 @@ function cottageHotspots() {
         const F = S.flags;
         if (!F.chestOpen) {
           say(S, 'Mara', F.keyFound
-            ? 'The chest is locked. The brass key should fit — use it on the chest.'
-            : 'The sea chest is locked tight, and the key is missing. Brine has been sniffing around it all evening…');
+            ? 'The chest is locked. The brass key should fit — if I can stop Brine from stealing it again.'
+            : 'The sea chest is locked tight, and the key has vanished. Brine has been sniffing around it all evening with the face of a cat who knows exactly where it is.');
           return;
         }
         if (!F.oilTaken) {
           takeItem(S, 'oil');
-          say(S, 'Mara', 'Inside: the oil can, still heavy, and a folded lens cloth. Everything the lamp needs.');
+          say(S, 'Mara', 'Inside: the oil can, heavy as a promise, and a folded lens cloth. Everything the lamp needs, smelling faintly of salt.');
           return;
         }
         if (!F.clothTaken) {
@@ -164,7 +164,7 @@ function cottageHotspots() {
       id: 'lantern', label: 'Hanging lantern', x: 1072, y: 88, w: 48, h: 52,
       enabled: () => true,
       action(S) {
-        say(S, 'Mara', 'A little lantern for the stairs. It burns low — I save its oil for the great lamp.');
+        say(S, 'Mara', 'A little lantern for the stairs. It burns low — I save its oil for the great lamp. Priorities, little lantern.');
       },
     },
     {
@@ -174,7 +174,7 @@ function cottageHotspots() {
         S.scene = 'lamp';
         S.mara.x = 200;
         S.mara.tx = 200;
-        say(S, 'Mara', 'Up the winding stair, where the great lens waits in the dark.');
+        say(S, 'Mara', 'Up the winding stair, where the great lens waits in the dark, probably judging me.');
       },
     },
   ];
@@ -190,7 +190,7 @@ function lampHotspots() {
         if (F.lampLit) {
           say(S, 'Mara', 'The lens throws its beam across the water, bright as a second moon.');
         } else if (!F.lensClean) {
-          say(S, 'Mara', 'The great lens is filmed with salt and soot. It needs a good wipe with the lens cloth before it will shine.');
+          say(S, 'Mara', 'The great lens is filmed with salt and soot — looking through it is like looking through a dirty teacup. The lens cloth will fix that.');
         } else {
           say(S, 'Mara', 'The lens gleams, clean as new glass. Now it only wants oil and a flame.');
         }
@@ -214,7 +214,7 @@ function lampHotspots() {
       id: 'crank', label: 'Lamp crank', x: 880, y: 420, w: 70, h: 70,
       enabled: () => true,
       action(S) {
-        say(S, 'Mara', 'The crank raises and lowers the lamp. It squeaks, but it turns — the old girl is ready.');
+        say(S, 'Mara', 'The crank raises and lowers the lamp. It squeaks, but it turns — the old girl is ready, and she knows it.');
       },
     },
     {
@@ -224,7 +224,7 @@ function lampHotspots() {
         const F = S.flags;
         say(S, 'Mara', F.lampLit
           ? 'Through the glass the ship is turning, safe and away. We did it.'
-          : 'From up here the whole black sea is visible — and the ship, closer to the rocks with every wave.');
+          : 'From up here the whole black sea is visible — and the ship, closer to the rocks with every wave. No pressure, then.');
       },
     },
     {
@@ -253,7 +253,7 @@ export function useItemOn(S, itemId, hotId) {
     if (F.chestOpen) return refuse('The chest is already open.');
     F.chestOpen = true;
     S.selected = null;
-    say(S, 'Mara', 'The brass key turns with a satisfying click. Inside: the oil can and a folded lens cloth.');
+    say(S, 'Mara', 'The brass key turns with a click that sounds like a small bell. Inside: the oil can and a folded lens cloth, waiting patiently for forty years.');
     return;
   }
   if (itemId === 'oil' && hotId === 'reservoir' && S.scene === 'lamp') {
@@ -261,7 +261,7 @@ export function useItemOn(S, itemId, hotId) {
     F.oilFilled = true;
     S.inv = S.inv.filter((i) => i !== 'oil');
     S.selected = null;
-    say(S, 'Mara', 'Glug, glug — the reservoir fills to the brim. One match and the lamp will burn.');
+    say(S, 'Mara', 'Glug, glug — the reservoir fills to the brim, sloshing like a happy kettle. One match and the lamp will burn.');
     return;
   }
   if (itemId === 'cloth' && hotId === 'lens' && S.scene === 'lamp') {
@@ -269,7 +269,7 @@ export function useItemOn(S, itemId, hotId) {
     F.lensClean = true;
     S.inv = S.inv.filter((i) => i !== 'cloth');
     S.selected = null;
-    say(S, 'Mara', 'I wipe the great lens in slow circles until it gleams. Now the light will carry for miles.');
+    say(S, 'Mara', 'I wipe the great lens in slow, patient circles until it gleams like a second moon. Now the light will carry for miles.');
     return;
   }
   if (itemId === 'matches' && hotId === 'lens' && S.scene === 'lamp') {
@@ -279,7 +279,7 @@ export function useItemOn(S, itemId, hotId) {
     F.lampLit = true;
     S.screen = 'win';
     S.winAt = S.time;
-    say(S, 'Mara', 'The match flares — the wick catches — and the great lens wakes. The light holds!');
+    say(S, 'Mara', 'The match flares — the wick catches — and the great lens wakes, throwing its beam across the black water. The light holds!');
     return;
   }
   if (itemId === 'matches' && hotId === 'fireplace') {

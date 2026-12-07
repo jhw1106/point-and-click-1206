@@ -88,7 +88,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (S.screen === 'title') {
     S.screen = 'play';
     refreshHotspots();
-    say(S, 'Mara', 'Evening already, and the storm coming in fast. That ship out there is running for the harbour — and our lamp is dark. Tobin will know where to start.');
+    say(S, 'Mara', 'Evening already, the storm coming in fast, and that ship out there running for the harbour with our lamp dark as a cellar. Tobin will know where to start — he always does.');
     clickSound();
     return;
   }
@@ -231,5 +231,5 @@ window.EMBERWICK = {
   get state() {
     return S;
   },
-  version: '1.0.0',
+  version: '1.1.0',
 };
